@@ -1,0 +1,94 @@
+<!-- Paste into a custom HTML module on a members-only HubSpot page. -->
+<section class="territory" aria-labelledby="territory-title">
+  <h2 id="territory-title">Check a territory</h2>
+  <form class="territory-form">
+    <label>ZIP code
+      <input name="zip" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="off" required>
+    </label>
+    <label>Brand
+      <select name="brand">
+        <option value="">All brands</option>
+        <option>Bright Paws</option>
+        <option>Corner Bakehouse</option>
+        <option>Tidy Trades</option>
+      </select>
+    </label>
+    <button>Search</button>
+  </form>
+  <div class="territory-results" role="status"></div>
+</section>
+
+<style>
+  .territory { max-width: 40rem; font: 1rem/1.5 system-ui, sans-serif; color: #1d2a35; }
+  .territory h2 { margin: 0 0 1rem; font-size: 1.5rem; }
+  .territory-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+  .territory-form label { display: grid; gap: .25rem; flex: 1 1 10rem; font-size: .9rem; }
+  .territory input, .territory select, .territory button {
+    font: inherit; font-size: 1rem; padding: .6rem .75rem; border-radius: 6px;
+    border: 1px solid #8797a5; box-sizing: border-box; min-height: 2.9rem; background: #fff;
+    color: inherit;
+  }
+  .territory button { background: #17503f; border-color: #17503f; color: #fff; cursor: pointer; }
+  .territory button:disabled { opacity: .6; }
+  .territory :focus-visible { outline: 3px solid #d98e04; outline-offset: 2px; }
+  .territory-results { margin-top: 1.25rem; }
+  .territory-results ul { list-style: none; margin: 0; padding: 0; }
+  .territory-results li { padding: .9rem 0; border-top: 1px solid #d5dde3; }
+  .territory-results strong { display: inline-block; min-width: 11rem; }
+  .territory-results .open { color: #17503f; font-weight: 600; }
+  .territory-results .taken { color: #8a3324; font-weight: 600; }
+  .territory-results small { display: block; font-size: .9rem; color: #4a5a67; }
+</style>
+
+<script>
+  document.querySelectorAll('.territory').forEach((root) => {
+    const form = root.querySelector('form');
+    const results = root.querySelector('.territory-results');
+    const button = root.querySelector('button');
+
+    // textContent everywhere, so nothing from the other system can run as HTML.
+    const el = (tag, text, className) => {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    };
+
+    function show(data) {
+      if (!data.results.length) {
+        results.replaceChildren(el('p', `No territories are set up for ${data.zip}.`));
+        return;
+      }
+      const list = document.createElement('ul');
+      data.results.forEach((r) => {
+        const row = document.createElement('li');
+        row.append(
+          el('strong', r.brand),
+          el('span', r.available ? 'Available' : 'Taken', r.available ? 'open' : 'taken'),
+        );
+        if (!r.available) {
+          const near = r.nearby.map((n) => `${n.zip} ${n.city} (${n.miles} mi)`).join(', ');
+          row.append(el('small', near ? `Open nearby: ${near}` : 'Nothing open nearby.'));
+        }
+        list.append(row);
+      });
+      results.replaceChildren(list);
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      results.replaceChildren(el('p', 'Searching...'));
+      try {
+        const response = await fetch(`/hs/serverless/search-territory?${new URLSearchParams(new FormData(form))}`);
+        const data = await response.json();
+        if (response.ok) show(data);
+        else results.replaceChildren(el('p', data.error));
+      } catch {
+        results.replaceChildren(el('p', 'Could not reach the search. Check your connection.'));
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+</script>

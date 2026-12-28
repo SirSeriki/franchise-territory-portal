@@ -1,0 +1,12 @@
+{
+  "uid": "search_territory",
+  "type": "app-function",
+  "config": {
+    "entrypoint": "/app/functions/search-territory.js",
+    "secretKeys": ["TERRITORY_API_URL", "TERRITORY_API_KEY", "CONSULTANT_LIST_ID"],
+    "endpoint": {
+      "path": "search-territory",
+      "methods": ["GET"]
+    }
+  }
+}

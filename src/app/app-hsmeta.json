@@ -1,0 +1,15 @@
+{
+  "uid": "franchise_territory_portal",
+  "type": "app",
+  "config": {
+    "name": "Franchise territory portal",
+    "description": "Lets approved consultants check which territories are open.",
+    "distribution": "private",
+    "auth": {
+      "type": "static",
+      "requiredScopes": ["crm.objects.contacts.read"],
+      "optionalScopes": [],
+      "conditionallyRequiredScopes": []
+    }
+  }
+}

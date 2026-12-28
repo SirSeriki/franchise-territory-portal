@@ -1,0 +1,12 @@
+{
+  "name": "franchise-territory-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Members-only territory search for a HubSpot website.",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node demo/server.js"
+  }
+}
